@@ -859,7 +859,7 @@ pipeline {
 
     post {
         failure {
-            slackSend channel: '#qa-alerts', message: "Tests failed on ${env.JOB_NAME}"
+            slackSend channel: '#qa-alerts', message: "Tests failed on \${env.JOB_NAME}"
         }
     }
 }`,
