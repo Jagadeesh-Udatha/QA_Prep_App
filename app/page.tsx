@@ -20,6 +20,7 @@ import { QuizView, QuizResult, QuizAnswer } from "@/components/Quiz";
 import NotesView from "@/components/NotesView";
 import AuthModal from "@/components/AuthModal";
 import ChatWidget from "@/components/ChatWidget";
+import LandingPage from "@/components/LandingPage";
 import { MANUAL, MANUAL_PREREQS } from "@/data/manual";
 import { API, API_PREREQS } from "@/data/api";
 import { AUTOMATION, AUTOMATION_PREREQS } from "@/data/automation";
@@ -70,6 +71,8 @@ export default function QAPrepApp() {
   }, [theme]);
 
   // navigation
+  const [mounted, setMounted] = useState(false);
+  const [entered, setEntered] = useState(false);
   const [section, setSection] = useState<ModuleKey | "notes">("manual");
   const [mode, setMode] = useState<Mode>("flash");
   const [view, setView] = useState<View>("index");
@@ -109,6 +112,11 @@ export default function QAPrepApp() {
       const raw = localStorage.getItem("bbb_flagged");
       if (raw) setFlagged(JSON.parse(raw));
     } catch {}
+    // skip landing for returning visitors
+    try {
+      if (localStorage.getItem("bbb_entered") === "1") setEntered(true);
+    } catch {}
+    setMounted(true);
   }, []);
 
   // persist flagged locally
@@ -202,11 +210,40 @@ export default function QAPrepApp() {
   const flaggedCount = Object.values(flagged).filter(Boolean).length;
   const current = filteredCards[idx];
 
+  // Landing page (shown on first visit; remembered via localStorage)
+  if (!mounted) {
+    // Avoid SSR/CSR flash — render an invisible placeholder until we know
+    // whether to show the landing page or the app shell.
+    return <div style={{ minHeight: "100vh", background: "var(--bg)" }} />;
+  }
+  if (!entered) {
+    const enter = (target?: ModuleKey) => {
+      if (target) {
+        setSection(target);
+        setView("index");
+        setMode("flash");
+      }
+      setEntered(true);
+      try { localStorage.setItem("bbb_entered", "1"); } catch {}
+    };
+    return (
+      <LandingPage
+        onEnter={() => enter()}
+        onPickModule={(m) => enter(m)}
+      />
+    );
+  }
+
+  const goHome = () => {
+    setEntered(false);
+    try { localStorage.removeItem("bbb_entered"); } catch {}
+  };
+
   return (
     <div className="app-shell">
       {/* HEADER */}
       <header className="qa-header">
-        <div className="qa-brand" onClick={() => setView("index")}>
+        <div className="qa-brand" onClick={() => setView("index")} title="Back to module index">
           <div className="logo">🐕</div>
           <div>
             <h1>Bark, Bridge &amp; Binge</h1>
@@ -214,6 +251,14 @@ export default function QAPrepApp() {
           </div>
         </div>
         <div className="header-actions">
+          <button
+            className="icon-btn"
+            onClick={goHome}
+            aria-label="Home"
+            title="Show landing page"
+          >
+            🏠
+          </button>
           {user ? (
             <>
               <span className="user-pill" title={user.email}>
@@ -513,7 +558,7 @@ export default function QAPrepApp() {
       </div>
 
       {/* CHAT (Claude Haiku) */}
-      <ChatWidget />
+      <ChatWidget section={section} />
 
       {/* AUTH MODAL */}
       <AuthModal

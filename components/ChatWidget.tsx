@@ -5,20 +5,44 @@ import { MessageCircle, X, Send } from "lucide-react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const SUGGESTIONS = [
-  "Explain bug life cycle simply",
-  "How do I test the Swiggy login screen?",
-  "What's the difference between SDLC and STLC?",
-  "Give me Selenium POM sample code",
-  "What HTTP status codes should I memorize?"
-];
+const SUGGESTIONS_BY_SECTION: Record<string, string[]> = {
+  manual: [
+    "Explain bug life cycle simply",
+    "Severity vs Priority with an example",
+    "How do I write a great bug report?",
+    "What's the difference between SDLC and STLC?",
+    "How would you test the Swiggy login screen?"
+  ],
+  api: [
+    "401 vs 403 with a real example",
+    "What HTTP status codes should I memorize?",
+    "Postman: chain two requests using a token",
+    "REST vs SOAP in plain English",
+    "How do I test a Razorpay webhook?"
+  ],
+  automation: [
+    "Give me Selenium POM sample code",
+    "Implicit vs Explicit vs Fluent wait",
+    "How does StaleElementReferenceException happen?",
+    "Write a TestNG DataProvider example",
+    "How do I run tests on BrowserStack?"
+  ],
+  notes: [
+    "What should I note from today's session?",
+    "Give me a 7-day QA revision plan",
+    "How to prepare for an HR round as a fresher QA?",
+    "Top 10 most-asked QA interview questions"
+  ]
+};
 
-export default function ChatWidget() {
+export default function ChatWidget({ section = "manual" }: { section?: string }) {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+
+  const suggestions = SUGGESTIONS_BY_SECTION[section] ?? SUGGESTIONS_BY_SECTION.manual;
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
@@ -118,7 +142,7 @@ export default function ChatWidget() {
                   Ask me anything about manual / API / automation testing.
                 </div>
                 <div className="chat-suggestions">
-                  {SUGGESTIONS.map((s, i) => (
+                  {suggestions.map((s, i) => (
                     <button key={i} className="chat-suggestion" onClick={() => send(s)}>
                       {s}
                     </button>
