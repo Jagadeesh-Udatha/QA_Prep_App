@@ -58,9 +58,9 @@ export const MANUAL = [
     realworld: "Below is a real Swiggy login test case in the exact format used at TCS, Infosys, and Capgemini:",
     image: { src: "swiggy-login", alt: "Swiggy login screen mockup", caption: "The login screen we're writing test cases for" },
     testTable: [
-      { id: "TC_SL_001", desc: "Valid mobile + valid OTP login", pre: "App installed, location enabled", steps: "1. Open Swiggy 2. Enter mobile 9876543210 3. Tap Send OTP 4. Enter 6-digit OTP from SMS 5. Tap Verify", expected: "Home page loads with restaurants nearby", status: "Pass ✅" },
-      { id: "TC_SL_002", desc: "Mobile less than 10 digits", pre: "Login screen open", steps: "1. Enter 9 digits 2. Tap Send OTP", expected: "Inline error: 'Enter valid 10-digit number'. Button stays disabled.", status: "Fail ❌" },
-      { id: "TC_SL_003", desc: "OTP entered 31s after expiry", pre: "OTP sent 31 seconds ago", steps: "1. Wait 31 seconds 2. Enter received OTP 3. Tap Verify", expected: "Error: 'OTP expired. Request a new one'", status: "Pass ✅" }
+      { id: "TC_SL_001", desc: "Valid mobile + valid OTP login", pre: "App installed, location enabled", steps: "1. Open Swiggy 2. Enter mobile 9876543210 3. Tap Send OTP 4. Enter 6-digit OTP from SMS 5. Tap Verify", expected: "Home page loads with restaurants nearby", status: "Pass ✅", severity: "Critical", priority: "P1" },
+      { id: "TC_SL_002", desc: "Mobile less than 10 digits", pre: "Login screen open", steps: "1. Enter 9 digits 2. Tap Send OTP", expected: "Inline error: 'Enter valid 10-digit number'. Button stays disabled.", status: "Fail ❌", severity: "Medium", priority: "P2" },
+      { id: "TC_SL_003", desc: "OTP entered 31s after expiry", pre: "OTP sent 31 seconds ago", steps: "1. Wait 31 seconds 2. Enter received OTP 3. Tap Verify", expected: "Error: 'OTP expired. Request a new one'", status: "Pass ✅", severity: "High", priority: "P2" }
     ],
     followups: ["What's the difference between a test case and a test scenario?", "What is a test data sheet?", "How do you handle test cases for negative scenarios?"]
   },
@@ -211,11 +211,11 @@ export const MANUAL = [
       nodes: ["Happy Path", "Negative Cases", "Edge & Boundary", "UI / UX", "Performance", "Security", "Compatibility"]
     },
     testTable: [
-      { id: "TC_SL_001", desc: "Valid mobile + valid OTP", pre: "App open at login screen", steps: "Enter 10-digit mobile → Tap Send OTP → Enter received OTP → Tap Verify", expected: "Home page loads", status: "🔥 Happy" },
-      { id: "TC_SL_002", desc: "Mobile less than 10 digits", pre: "Login screen", steps: "Enter 9 digits → Tap Send OTP", expected: "Error: 'Enter valid 10-digit number'", status: "❌ Negative" },
-      { id: "TC_SL_003", desc: "OTP after 30s expiry", pre: "OTP sent", steps: "Wait 31s → Enter OTP → Verify", expected: "Error: 'OTP expired, request new'", status: "🎯 Edge" },
-      { id: "TC_SL_004", desc: "3 wrong OTPs in a row", pre: "OTP sent", steps: "Enter wrong OTP × 3", expected: "Account locked 30 min", status: "🔒 Security" },
-      { id: "TC_SL_005", desc: "Login on 2G network", pre: "Network throttled", steps: "Complete login flow", expected: "Loader shown, success < 30s", status: "⚡ Perf" }
+      { id: "TC_SL_001", desc: "Valid mobile + valid OTP", pre: "App open at login screen", steps: "Enter 10-digit mobile → Tap Send OTP → Enter received OTP → Tap Verify", expected: "Home page loads", status: "🔥 Happy", severity: "Critical", priority: "P1" },
+      { id: "TC_SL_002", desc: "Mobile less than 10 digits", pre: "Login screen", steps: "Enter 9 digits → Tap Send OTP", expected: "Error: 'Enter valid 10-digit number'", status: "❌ Negative", severity: "Medium", priority: "P2" },
+      { id: "TC_SL_003", desc: "OTP after 30s expiry", pre: "OTP sent", steps: "Wait 31s → Enter OTP → Verify", expected: "Error: 'OTP expired, request new'", status: "🎯 Edge", severity: "High", priority: "P2" },
+      { id: "TC_SL_004", desc: "3 wrong OTPs in a row", pre: "OTP sent", steps: "Enter wrong OTP × 3", expected: "Account locked 30 min", status: "🔒 Security", severity: "Critical", priority: "P1" },
+      { id: "TC_SL_005", desc: "Login on 2G network", pre: "Network throttled", steps: "Complete login flow", expected: "Loader shown, success < 30s", status: "⚡ Perf", severity: "Medium", priority: "P3" }
     ],
     followups: ["What if there's no requirement document?", "How many test cases would you write for a login screen?", "Have you found a real bug in a login flow before?"]
   },
@@ -579,5 +579,394 @@ export const MANUAL = [
     },
     realworld: "Zomato launches a new filter UI. They invite 8 users to a usability lab, give them tasks ('find a Chinese restaurant under ₹500 near you'), watch screen + face, note where users hesitate or click wrong. Result: redesign before public release.",
     followups: ["Difference between usability and UX testing?", "What is a usability heuristic?", "What is A/B testing?"]
+  },
+
+  // ===================== NEWLY ADDED — high-frequency interview gaps =====================
+  {
+    id: "m_severity_priority",
+    freq: "hot",
+    q: "Severity vs Priority — explain with examples (top 5 most-asked interview question)",
+    analogy: "Severity is how bad the wound is. Priority is how soon the ambulance comes. A paper cut on the President (low severity, high priority) gets the ambulance faster than a broken leg on a forest hiker (high severity, low priority).",
+    plain: "Severity = how badly the bug affects the application. Priority = how urgently it must be fixed. They are decided by different people for different reasons.",
+    technicalStructured: {
+      heading: "Who decides what, and how:",
+      blocks: [
+        { h: "Severity (decided by QA)", b: "Technical impact of the bug. Critical / Major / Minor / Cosmetic. Driven by FUNCTIONAL damage." },
+        { h: "Priority (decided by PM / Business)", b: "Business urgency. P1 (fix now) / P2 (this sprint) / P3 (next sprint) / P4 (backlog). Driven by USER and REVENUE impact." },
+        { h: "All 4 combinations exist", b: "High-Sev/High-Pri, High-Sev/Low-Pri, Low-Sev/High-Pri, Low-Sev/Low-Pri." }
+      ],
+      rules: [
+        "Never write 'Severity: P1' — P1 is a priority, Critical is a severity. Mixing them up will fail an interview.",
+        "Cosmetic bug on landing page logo during Diwali campaign = Low Severity + High Priority."
+      ]
+    },
+    realworld: "Real Indian-app examples for each combo:",
+    table: {
+      headers: ["Combo", "Example bug", "Why"],
+      rows: [
+        ["High Sev + High Pri", "PhonePe UPI payment debits ₹ but doesn't credit beneficiary", "Money lost — fix now"],
+        ["High Sev + Low Pri", "Crash on Android 6 (only 0.4% of users)", "Bad bug, tiny audience"],
+        ["Low Sev + High Pri", "Misspelt 'Razorpay' on the public homepage", "Cosmetic but embarrassing — fix today"],
+        ["Low Sev + Low Pri", "Footer link colour is #333 instead of #2A2A2A", "Pixel difference no one will see"]
+      ]
+    },
+    followups: ["Give an example of High Severity + Low Priority.", "Who decides severity in your team?", "Can a bug's priority change over time?"]
+  },
+  {
+    id: "m_smoke_sanity",
+    freq: "hot",
+    q: "Smoke testing vs Sanity testing — what's the difference?",
+    analogy: "Smoke = 'Did the car start at all?' (full but shallow check across the whole car). Sanity = 'I just oiled the brakes — do they still work?' (deep check on one area after a small change).",
+    plain: "Both are SHORT tests to decide if a deeper round of testing should happen — but they fire at different times for different reasons.",
+    technicalStructured: {
+      heading: "Side-by-side:",
+      blocks: [
+        { h: "Smoke Testing", b: "BROAD + SHALLOW. After every new build, check that critical functions work (login, search, checkout). If smoke fails → reject build." },
+        { h: "Sanity Testing", b: "NARROW + DEEP. After a minor change or bug fix, check that the specific area still works AND nothing nearby broke." },
+        { h: "Documentation", b: "Smoke is usually scripted and automated. Sanity is usually unscripted." }
+      ],
+      rules: [
+        "Smoke = build acceptance test. Sanity = sub-set of regression.",
+        "If smoke fails, you don't even start regression."
+      ]
+    },
+    realworld: "Swiggy nightly build comes in at 9 PM. Smoke (15 min): login → search → add to cart → place order → logout. If green, full regression starts. Mid-sprint, dev fixes coupon-code bug → QA does sanity on coupon-code area only, no full regression.",
+    followups: ["Is smoke testing the same as build verification test (BVT)?", "Is sanity testing automated?", "What if smoke passes but sanity fails?"]
+  },
+  {
+    id: "m_bug_lifecycle",
+    freq: "hot",
+    q: "Explain the Bug / Defect Life Cycle in detail",
+    analogy: "A bug's life is like a courtroom case — Reported → Triaged → Assigned → Argued → Verdict → Closed. Some get dismissed, some appeal, some come back as cold cases (Reopened).",
+    plain: "The states a defect moves through from when QA finds it to when it's permanently closed.",
+    technicalStructured: {
+      heading: "Standard 8-state lifecycle every JIRA team uses:",
+      blocks: [
+        { h: "1. New", b: "QA logs the bug for the first time." },
+        { h: "2. Assigned", b: "Lead/PM assigns to a developer." },
+        { h: "3. Open / In Progress", b: "Developer starts working on it." },
+        { h: "4. Fixed", b: "Developer pushes the fix and moves status." },
+        { h: "5. Retest / Ready for QA", b: "Build with fix reaches QA environment." },
+        { h: "6. Verified / Closed", b: "QA retests, bug doesn't reproduce." },
+        { h: "7. Reopened", b: "Fix didn't work — bounces back to developer." },
+        { h: "8. Rejected / Duplicate / Won't Fix / Deferred", b: "Alternative end states." }
+      ],
+      rules: [
+        "A bug closes only after QA verifies the fix — never on the dev's word alone.",
+        "If a closed bug reappears in a later release, REOPEN the same ticket; don't file a new one."
+      ]
+    },
+    realworld: "PhonePe BUG-7621 'Refund stuck in pending': New → Assigned to backend dev Aman → Open → Fixed (dev pushes patch to QA build 8.4.3) → Retest by QA → Verified ✅ Closed. Three months later, similar bug in 8.6.0 → Reopened.",
+    flowchart: {
+      title: "Bug Life Cycle (happy path + alternate)",
+      nodes: ["New", "Assigned", "Open", "Fixed", "Retest", "Verified / Closed", "(or) Reopened → back to Open"]
+    },
+    followups: ["What is 'Duplicate' status?", "What is 'Deferred'?", "Who has the authority to mark a bug 'Won't Fix'?"]
+  },
+  {
+    id: "m_test_scenario_vs_case",
+    freq: "hot",
+    q: "Test Scenario vs Test Case — what's the difference?",
+    analogy: "Test scenario = 'Verify login' (the topic of the K-drama episode). Test case = the line-by-line script with every dialogue and action.",
+    plain: "A scenario is a HIGH-LEVEL description of what to test. A test case is the STEP-BY-STEP execution document derived from a scenario.",
+    technicalStructured: {
+      heading: "How one scenario explodes into many test cases:",
+      blocks: [
+        { h: "Test Scenario", b: "One-line statement: 'Verify user can log in to Swiggy'. Derived from requirement." },
+        { h: "Test Case", b: "Detailed steps with data, expected results, status. One scenario → 5–20 test cases." },
+        { h: "Used for", b: "Scenarios for quick coverage discussion. Cases for actual execution." }
+      ],
+      rules: [
+        "Always start with scenarios — they ensure breadth.",
+        "Always finish with cases — they ensure repeatability."
+      ]
+    },
+    realworld: "Scenario: 'Verify Swiggy login'. Cases: TC_001 valid mobile + valid OTP / TC_002 invalid OTP / TC_003 expired OTP / TC_004 mobile less than 10 digits / TC_005 max OTP attempts / TC_006 login on slow network …",
+    followups: ["How many test cases come from one scenario typically?", "Who writes scenarios — BA or QA?", "Can you skip writing scenarios and go straight to cases?"]
+  },
+  {
+    id: "m_retest_vs_regression",
+    freq: "hot",
+    q: "Re-testing vs Regression testing — distinguish clearly",
+    analogy: "Re-test = 'I told the dog NOT to chew the slipper — let me check if it learnt.' Regression = 'I told the dog one new rule — let me check it didn't forget every OLD rule.'",
+    plain: "Re-testing verifies a SPECIFIC bug fix. Regression verifies that the fix didn't break anything ELSE.",
+    technicalStructured: {
+      heading: "Key differences:",
+      blocks: [
+        { h: "Re-testing", b: "Focused on the failed test cases / fixed bugs. Cannot be automated easily (data + state-specific). Higher priority than regression." },
+        { h: "Regression", b: "Re-running PASSED test cases of nearby/all features after a code change. Highly automatable. Lower per-test priority but high in volume." }
+      ],
+      rules: [
+        "Re-test runs FIRST (verify the fix). Regression runs AFTER (verify nothing else broke).",
+        "Re-test uses the SAME data as the failed case. Regression uses its standard data."
+      ]
+    },
+    realworld: "Razorpay closes BUG-9001 (refund stuck). QA: (1) re-runs the 3 failed test cases on the fixed build → all pass = Closed. (2) Triggers full regression on payments + refunds + reports — 240 tests. 1 unrelated test fails → BUG-9002 (regression bug) raised.",
+    followups: ["Can re-testing be automated?", "Can the same person do both?", "What is a regression bug?"]
+  },
+  {
+    id: "m_blackbox_whitebox_graybox",
+    freq: "hot",
+    q: "Black Box, White Box and Gray Box testing — explain with examples",
+    analogy: "Black box = you watch the K-drama and rate it — you don't see the script. White box = you ARE the writer, reviewing your own script. Gray box = you peeked at the script summary on the internet.",
+    plain: "Three categories based on how much of the INTERNAL code/logic the tester can see.",
+    technicalStructured: {
+      heading: "Comparison:",
+      blocks: [
+        { h: "Black Box", b: "No code access. Test from user/UI perspective. Done by QA. Techniques: BVA, EP, decision tables, exploratory." },
+        { h: "White Box", b: "Full code access. Test internal logic, paths, conditions. Done by developers. Techniques: statement coverage, branch coverage, path coverage." },
+        { h: "Gray Box", b: "Partial code/design access — DB schema, API contracts, log files. Done by QA who can read code but doesn't write it. Catches integration bugs." }
+      ]
+    },
+    realworld: "Swiggy: Black-box QA tests the cart UI. White-box devs write unit tests for the discount calculator method. Gray-box QA writes API tests for `/cart/total` AND verifies the DB `cart_items` table updates correctly.",
+    table: {
+      headers: ["Aspect", "Black Box", "White Box", "Gray Box"],
+      rows: [
+        ["Code access", "No", "Full", "Partial"],
+        ["Done by", "QA", "Developer", "QA with tech skills"],
+        ["Focus", "Behaviour", "Logic", "Integration"]
+      ]
+    },
+    followups: ["What is statement coverage?", "What is branch coverage?", "Is API testing black-box or gray-box?"]
+  },
+  {
+    id: "m_alpha_beta",
+    freq: "star",
+    q: "Alpha testing vs Beta testing",
+    analogy: "Alpha = friends-and-family preview of the K-drama at the studio. Beta = early-access streaming to 10,000 paying viewers before the public premiere.",
+    plain: "Both are types of acceptance testing done BEFORE the public release — they differ by who tests and where.",
+    technicalStructured: {
+      heading: "Side-by-side:",
+      blocks: [
+        { h: "Alpha Testing", b: "Inside the company, by employees acting as users. Controlled environment. Catches major issues before exposing real users." },
+        { h: "Beta Testing", b: "Outside the company, by real end users in real environments. Catches usability + compatibility issues at scale." }
+      ]
+    },
+    realworld: "WhatsApp rolls out a new 'Channels' feature. Alpha: 200 Meta employees in Bangalore test internally for 2 weeks. Beta: opt-in users via Play Store Beta program (~5M users) test for 4 weeks. Then public launch.",
+    followups: ["Is beta testing free for testers?", "Who pays for beta testing?", "What's a closed vs open beta?"]
+  },
+  {
+    id: "m_test_principles",
+    freq: "hot",
+    q: "What are the 7 Principles of Software Testing (ISTQB)?",
+    analogy: "Like the 7 rules every Indian household kitchen follows — wash hands, fresh ingredients, taste while cooking. ISTQB's 7 principles are the QA kitchen's golden rules.",
+    plain: "Foundational principles every QA must know. Asked verbatim in 30%+ of fresher interviews.",
+    technicalStructured: {
+      heading: "Memorize these 7:",
+      blocks: [
+        { h: "1. Testing shows the presence of defects", b: "Testing PROVES bugs exist. It can NEVER prove a product is bug-free." },
+        { h: "2. Exhaustive testing is impossible", b: "Testing every input + combination would take infinite time. Use risk-based prioritization instead." },
+        { h: "3. Early testing saves time and money", b: "Bugs found in requirements are 100× cheaper than bugs found in production." },
+        { h: "4. Defects cluster together", b: "80% of bugs come from 20% of modules. Test the hot zones harder." },
+        { h: "5. Pesticide paradox", b: "Same tests run repeatedly stop finding new bugs. Refresh and review test cases regularly." },
+        { h: "6. Testing is context-dependent", b: "An e-commerce app is tested differently from a medical-device app." },
+        { h: "7. Absence-of-errors fallacy", b: "Software with zero defects can still be useless if it doesn't meet user needs." }
+      ]
+    },
+    realworld: "Pesticide paradox in action: Razorpay's payment regression suite stopped finding bugs after 18 months. Team did a 2-day review, deleted 80 redundant tests, added 35 new tests covering recent features — bug-find rate doubled in the next 2 sprints.",
+    followups: ["Which principle is the pesticide paradox?", "Give an example of defect clustering.", "What does 'absence-of-errors fallacy' mean?"]
+  },
+  {
+    id: "m_rtm",
+    freq: "hot",
+    q: "What is a Requirements Traceability Matrix (RTM)?",
+    analogy: "RTM is the seating chart at an Indian wedding — every guest (requirement) is mapped to their assigned table (test case). One look tells you who's missing.",
+    plain: "A document that MAPS each business requirement to one or more test cases (and bugs) so nothing is left untested.",
+    technicalStructured: {
+      heading: "What an RTM contains and what it answers:",
+      blocks: [
+        { h: "Columns", b: "Req ID, Req description, Test Case IDs that cover it, Status (Pass/Fail/Blocked), Bug IDs found." },
+        { h: "Forward Traceability", b: "Requirement → Test cases. Ensures every requirement is tested." },
+        { h: "Backward Traceability", b: "Test case → Requirement. Ensures every test maps to a real requirement (no orphan tests)." },
+        { h: "Bi-directional", b: "Both — used at most Indian service companies." }
+      ],
+      rules: [
+        "Update RTM EVERY sprint — stale RTM is worse than no RTM.",
+        "RTM coverage gap = untested requirement = production bug waiting to happen."
+      ]
+    },
+    realworld: "Capgemini banking project RTM:",
+    table: {
+      headers: ["Req ID", "Requirement", "Test Cases", "Status", "Bug IDs"],
+      rows: [
+        ["REQ-101", "User can transfer up to ₹2L via IMPS", "TC_011, TC_012, TC_013", "Pass / Pass / Fail", "BUG-553"],
+        ["REQ-102", "OTP expires in 30s", "TC_014, TC_015", "Pass / Pass", "—"],
+        ["REQ-103", "Multi-currency support", "(none)", "❗ Coverage gap", "—"]
+      ]
+    },
+    followups: ["What tool do you use to maintain RTM?", "What's the difference between RTM and a test plan?", "Why is bi-directional traceability important?"]
+  },
+  {
+    id: "m_entry_exit_criteria",
+    freq: "star",
+    q: "What are Entry and Exit Criteria in testing?",
+    analogy: "Entry criteria = checklist before boarding an airline (passport, boarding pass, no weapons). Exit criteria = checklist before landing announcement (seatbelts, tray tables up, all good).",
+    plain: "Entry = conditions that must be TRUE before testing can START. Exit = conditions that must be TRUE before testing can be considered COMPLETE.",
+    technicalStructured: {
+      heading: "Typical lists:",
+      blocks: [
+        { h: "Entry criteria", b: "Test environment ready, test data loaded, smoke pass on the build, requirements signed off, test cases reviewed." },
+        { h: "Exit criteria", b: "100% planned tests executed, ≥95% pass rate, zero open Critical/High bugs, all P1/P2 closed, test summary report signed off." }
+      ],
+      rules: ["Entry criteria failure = stop and fix BEFORE starting.", "Exit criteria failure = don't sign off, escalate."]
+    },
+    realworld: "Razorpay release 8.4.0 — Exit criteria stated 'zero open P1/P2'. QA found 1 P1 on the day of release. Release was postponed 24 hours. The discipline of exit criteria prevented a production money-loss bug.",
+    followups: ["Who signs off on exit criteria?", "What if exit criteria is partially met?", "Are entry/exit criteria the same as DoR/DoD in Agile?"]
+  },
+  {
+    id: "m_acceptance_criteria",
+    freq: "hot",
+    q: "What is Acceptance Criteria? How is it different from UAT?",
+    analogy: "Acceptance criteria = the wedding caterer's checklist for ONE dish ('paneer must be soft, gravy thick, served at 70°C'). UAT = the bride and groom tasting the entire menu before signing off the caterer.",
+    plain: "Acceptance Criteria = predefined conditions a user story must meet to be 'Done'. UAT = the formal activity where business users verify the system meets THEIR needs.",
+    technicalStructured: {
+      heading: "Two related but different concepts:",
+      blocks: [
+        { h: "Acceptance Criteria (AC)", b: "Written on each user story by PM/BA. Format often 'Given / When / Then'. Used by dev + QA inside the sprint." },
+        { h: "UAT", b: "An ACTIVITY done by business users at the end of a release. They test against business processes, not individual ACs." }
+      ],
+      rules: [
+        "A story isn't 'Done' until all ACs pass.",
+        "UAT is a project-level gate. AC is a story-level gate."
+      ]
+    },
+    realworld: "Swiggy story 'Add gift wrap option': AC = (1) Gift wrap costs ₹49 (2) Only valid if order > ₹500 (3) Visible only for non-restaurant items. UAT a month later: Swiggy ops team runs real gift-order workflows end-to-end with all stakeholders.",
+    followups: ["Who writes acceptance criteria?", "What is BDD's role in AC?", "Can ACs change mid-sprint?"]
+  },
+  {
+    id: "m_adhoc_monkey",
+    freq: "star",
+    q: "Adhoc, Exploratory and Monkey testing — distinguish",
+    analogy: "Exploratory = a tourist exploring Venice with a Lonely Planet guide. Adhoc = a tourist with no map at all. Monkey = letting an actual monkey walk around Venice clicking everything.",
+    plain: "All three are unscripted testing — they differ in structure, intent, and how randomized the input is.",
+    technicalStructured: {
+      heading: "Spectrum of randomness:",
+      blocks: [
+        { h: "Exploratory", b: "Unscripted but STRUCTURED. Charter, time-box, notes. Most respected of the three." },
+        { h: "Adhoc", b: "Unscripted and UNSTRUCTURED. Done at random whenever a tester gets a hunch. Useful but inconsistent." },
+        { h: "Monkey / Random", b: "Random/automated inputs — tap, swipe, type random text. Often automated (Android's Monkey tool). Stress-tests stability." }
+      ]
+    },
+    realworld: "PhonePe pre-release: exploratory session on the new 'Bank Statement' tab (90 min charter), adhoc session by senior QA who randomly tried Hindi/Tamil/emoji search inputs, plus 24-hour automated Monkey run on Android emulator → caught 3 crashes no scripted test caught.",
+    followups: ["Is exploratory testing the same as adhoc?", "What is the Android Monkey tool?", "When NOT to do adhoc testing?"]
+  },
+  {
+    id: "m_localization_globalization",
+    freq: "star",
+    q: "Localization (L10n) vs Globalization (i18n / G11n) testing",
+    analogy: "Globalization is BUILDING a K-drama so it can be dubbed into 30 languages. Localization is the actual Hindi-dubbed Korean drama on Netflix India — with rupee prices and local cultural references.",
+    plain: "Globalization (i18n / g11n) = preparing the product for international use. Localization (L10n) = adapting it for a SPECIFIC region.",
+    technicalStructured: {
+      heading: "What testers verify:",
+      blocks: [
+        { h: "Globalization tests", b: "App supports Unicode, dates/numbers/currency are configurable, no hardcoded English strings, RTL languages render correctly." },
+        { h: "Localization tests", b: "All strings translated, no overlapping UI, currency symbol ₹, date format DD/MM/YYYY, regional images/colours appropriate, mobile keyboard supports script." }
+      ],
+      rules: [
+        "Pseudo-localization (replacing English with accented chars) catches hardcoded strings cheaply.",
+        "RTL (Arabic/Hebrew) testing is the hardest — entire UI mirrors."
+      ]
+    },
+    realworld: "Swiggy India supports Hindi, Tamil, Telugu, Kannada, Bengali. Localization bugs found in 11.2.0: 'Cart' icon overlapped a long Tamil translation; ₹ symbol cut off on small screens; some Hindi push-notification text rendered as '???'.",
+    followups: ["What is pseudo-localization?", "Why is RTL testing harder?", "What is the difference between i18n and g11n?"]
+  },
+  {
+    id: "m_mobile_testing",
+    freq: "hot",
+    q: "What's different about mobile app testing vs web testing?",
+    analogy: "Web testing is testing a meal in a restaurant. Mobile testing is testing the same meal in a moving train — battery limits, network changes, interruptions, multiple cuisines (OEMs).",
+    plain: "Mobile adds many dimensions web doesn't have — devices, OS versions, gestures, networks, battery, interruptions, app store policies.",
+    technicalStructured: {
+      heading: "Extra dimensions only mobile testers worry about:",
+      blocks: [
+        { h: "Device fragmentation", b: "Hundreds of Android OEMs, screen sizes, RAM tiers. Test on top-10 devices per market." },
+        { h: "OS versions", b: "Android 9–14, iOS 15–18. Each OS update brings permission/UI changes." },
+        { h: "Network", b: "WiFi → 4G handover, 2G fallback, airplane mode, captive WiFi portals." },
+        { h: "Interruptions", b: "Incoming calls, low battery, push notifications, alarms, app switch." },
+        { h: "Gestures", b: "Tap, double tap, long press, swipe, pinch, drag, shake." },
+        { h: "App types", b: "Native (Swiggy) vs Hybrid (some screens are web) vs PWA." },
+        { h: "Store policies", b: "Play Store / App Store reviews can reject builds for policy violations." }
+      ]
+    },
+    realworld: "Swiggy 11.3.0 release matrix: 12 Android devices (Samsung S22, OnePlus 11, Redmi 12, Realme C55, Pixel 7, …) + 4 iOS devices + 3 network conditions + dark/light + Hindi/English = ~150 combinations on BrowserStack.",
+    followups: ["What is device fragmentation?", "How do you test app-in-background scenarios?", "Real devices vs emulators?"]
+  },
+  {
+    id: "m_negative_positive",
+    freq: "star",
+    q: "Positive vs Negative testing — give 5 examples each for a Signup form",
+    analogy: "Positive testing = checking the dog comes when called. Negative testing = checking the dog DOESN'T come when you call the neighbour's dog's name.",
+    plain: "Positive = verify the system works with VALID inputs. Negative = verify the system FAILS GRACEFULLY with INVALID inputs.",
+    technicalStructured: {
+      heading: "Both are mandatory — coverage is incomplete with only one:",
+      blocks: [
+        { h: "Positive examples (Signup)", b: "Valid email + strong password → success; password with exactly 8 chars (min boundary) → success; signup with valid OTP within 30s; phone +91 prefix accepted; existing user logs out → can re-signup with different email." },
+        { h: "Negative examples (Signup)", b: "Email without @ → error; password 7 chars (below min) → error; password without uppercase → error; signup with already-registered email → 'email exists'; submit form 20 times rapidly → rate-limit error." }
+      ],
+      rules: [
+        "Interview rule of thumb: at least 2 negative cases for every positive case.",
+        "Negative cases are where most production bugs hide."
+      ]
+    },
+    realworld: "A CRED signup negative test caught: user with `email@cred.club` (double @ at start) crashed the iOS app because validation regex was loose. One negative test = one crash saved.",
+    followups: ["What ratio of positive to negative tests do you write?", "What's a 'destructive test'?", "Are security tests negative tests?"]
+  },
+  {
+    id: "m_e2e",
+    freq: "star",
+    q: "What is End-to-End (E2E) testing? Give an example for an e-commerce flow",
+    analogy: "E2E = watching the entire K-drama from episode 1 to the finale, including the OTT login, ads, and credit roll. Nothing skipped, nothing mocked.",
+    plain: "Testing a COMPLETE user journey from start to finish, across ALL integrated layers (UI, API, DB, payment gateway, email, SMS).",
+    technicalStructured: {
+      heading: "Characteristics:",
+      blocks: [
+        { h: "Real environment", b: "Pre-prod that mirrors production. Real third-party sandboxes (not mocks)." },
+        { h: "Real data", b: "Actual test users, real OTP delivery, real transactions in test mode." },
+        { h: "Slow but deep", b: "Few in number, high in confidence." },
+        { h: "Top of test pyramid", b: "Only 10% of total tests should be E2E." }
+      ]
+    },
+    realworld: "Amazon 'place an order' E2E: open homepage → search → add to cart → login → choose address → choose payment (UPI sandbox) → confirm OTP → place order → verify confirmation email + SMS + order appears in DB + warehouse system receives pick request. ~14 systems touched in ONE test.",
+    flowchart: {
+      title: "Amazon E2E order flow",
+      nodes: ["Homepage", "Search", "Cart", "Login", "Address", "Payment", "OTP", "Confirmation", "Email + SMS", "Warehouse Pick"]
+    },
+    followups: ["Why are E2E tests flaky?", "Should E2E run on every build?", "E2E vs system testing — different?"]
+  },
+  {
+    id: "m_triage",
+    freq: "star",
+    q: "What happens in a Defect Triage meeting? Who attends?",
+    analogy: "Triage = the hospital ER doctors deciding 'this patient first, that one can wait, this one goes home'. Same thing — but for bugs.",
+    plain: "A short, recurring meeting where the team reviews open bugs and decides severity, priority, assignee, and target release for each.",
+    technicalStructured: {
+      heading: "Who attends and what they decide:",
+      blocks: [
+        { h: "Attendees", b: "QA Lead, Dev Lead, Product Manager. Sometimes architect or support lead." },
+        { h: "Inputs", b: "List of NEW bugs since last triage + REOPENED bugs." },
+        { h: "Decisions per bug", b: "Confirm severity, assign priority, assign owner, decide target release (this sprint / next / backlog / won't fix)." },
+        { h: "Frequency", b: "Daily during a release crunch; weekly otherwise." }
+      ]
+    },
+    realworld: "Razorpay daily triage at 11 AM: ~30 new bugs reviewed in 30 min. Severity rules: any money-loss bug auto-P1. UI cosmetic auto-P3. Disputed severity goes to head of QA for final call.",
+    followups: ["How long should a triage meeting be?", "What if QA and dev disagree on severity?", "Can a bug skip triage?"]
+  },
+  {
+    id: "m_test_deliverables",
+    freq: "pin",
+    q: "What are typical Test Deliverables across STLC?",
+    analogy: "Deliverables are the receipts the QA team hands the project manager — proof that work happened and quality was measured.",
+    plain: "The documents and artefacts QA produces at each STLC phase. Asked to gauge process maturity.",
+    technicalStructured: {
+      heading: "Phase-wise deliverables:",
+      blocks: [
+        { h: "Test Planning", b: "Test Plan, Test Strategy, RTM v1, Effort Estimation." },
+        { h: "Test Design", b: "Test scenarios, test cases, test data sheet, automation scripts, updated RTM." },
+        { h: "Test Execution", b: "Test execution report (daily), defect reports, defect log, screenshots, videos." },
+        { h: "Test Closure", b: "Test summary report, lessons learnt, metrics dashboard, sign-off document." }
+      ]
+    },
+    realworld: "End-of-release deliverables a Capgemini QA Lead hands to the client: Test Plan v3, RTM (100% coverage), Defect log (412 raised, 408 closed), Test Summary (1240 tests, 96% pass), Lessons Learnt (top 5 issues + actions).",
+    followups: ["What goes in a Test Summary Report?", "Who signs off the test closure?", "What metrics are tracked at closure?"]
   }
 ];

@@ -1,7 +1,7 @@
 // components/FlashCard.tsx
 "use client";
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, Flag, RotateCcw, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, RotateCcw, ChevronDown, Download } from "lucide-react";
 import FlowChart from "./FlowChart";
 import JargonText from "./JargonText";
 import ImageRef from "./ImageRef";
@@ -14,7 +14,16 @@ const FREQ_LABEL: Record<string, { label: string; cls: string }> = {
 };
 
 type FlowchartT = { title?: string; nodes: string[] };
-type TestRow = { id: string; desc: string; pre: string; steps: string; expected: string; status: string };
+type TestRow = {
+  id: string;
+  desc: string;
+  pre: string;
+  steps: string;
+  expected: string;
+  status: string;
+  severity?: string;
+  priority?: string;
+};
 type GenericTable = { headers: string[]; rows: string[][] };
 type StructBlock = { h: string; b: string };
 type StructAnswer = {
@@ -39,6 +48,11 @@ export type CardData = {
   table?: GenericTable;
   code?: string;
   java?: string;
+  /**
+   * Plain-English walkthrough of the code, aimed at absolute beginners.
+   * Rendered as a yellow callout under the code block.
+   */
+  explain?: string;
   javaRefresher?: string;
   image?: { src: string; alt: string; caption: string };
   followups?: string[];
@@ -228,7 +242,9 @@ export default function FlashCard({
                       <th>Pre-conditions</th>
                       <th>Steps</th>
                       <th>Expected</th>
-                      <th>Type</th>
+                      <th>Severity</th>
+                      <th>Priority</th>
+                      <th>Type / Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -247,6 +263,8 @@ export default function FlashCard({
                         <td>{r.pre}</td>
                         <td>{r.steps}</td>
                         <td>{r.expected}</td>
+                        <td style={{ whiteSpace: "nowrap" }}>{r.severity ?? "—"}</td>
+                        <td style={{ whiteSpace: "nowrap" }}>{r.priority ?? "—"}</td>
                         <td style={{ whiteSpace: "nowrap" }}>{r.status}</td>
                       </tr>
                     ))}
@@ -289,6 +307,15 @@ export default function FlashCard({
             <div className="section">
               <h4>💻 Code Example</h4>
               <pre className="code-box">{card.code}</pre>
+              {card.id.startsWith("auto_") && (
+                <a
+                  className="download-btn"
+                  href={`/api/download?id=${encodeURIComponent(card.id)}`}
+                  download
+                >
+                  <Download size={14} /> Download IntelliJ project (.zip)
+                </a>
+              )}
             </div>
           )}
 
@@ -296,10 +323,29 @@ export default function FlashCard({
             <div className="section">
               <h4>💻 Java / Selenium Code</h4>
               <pre className="code-box">{card.java}</pre>
+              {card.id.startsWith("auto_") && (
+                <a
+                  className="download-btn"
+                  href={`/api/download?id=${encodeURIComponent(card.id)}`}
+                  download
+                >
+                  <Download size={14} /> Download IntelliJ project (.zip)
+                </a>
+              )}
             </div>
           )}
 
-          {/* 🔁 Java Refresher callout */}
+          {/* � Beginner-friendly explanation of the code */}
+          {card.explain && (card.code || card.java) && (
+            <div className="callout explain">
+              <strong>📖 Beginner walkthrough · </strong>
+              <span style={{ whiteSpace: "pre-wrap" }}>
+                <JargonText text={card.explain} />
+              </span>
+            </div>
+          )}
+
+          {/* �🔁 Java Refresher callout */}
           {card.javaRefresher && (
             <div className="callout java">
               <strong>🔁 Java Refresher · </strong>

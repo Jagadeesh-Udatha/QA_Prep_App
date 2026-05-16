@@ -59,27 +59,77 @@ Go to **Settings → Environment Variables** and add:
 
 Click **Deploy**. After ~2 minutes your app is live at `your-project.vercel.app`.
 
-## 💻 Local development
+## 💻 Local development (run this BEFORE deploying to Vercel)
+
+You can run the whole app locally — including the AI chatbot and the
+"Download IntelliJ project (.zip)" button — without ever touching Vercel.
+Auth + notes are the only features that need Vercel KV.
+
+### 1. Install prerequisites
+
+- **Node.js 18.17+** (`node -v`)
+- **npm** (ships with Node)
+- An **Anthropic API key** — sign up at
+  [console.anthropic.com](https://console.anthropic.com) and create one.
+
+### 2. Install dependencies
 
 ```bash
-# Install
 npm install
+```
 
-# Copy env template
+### 3. Create `.env.local`
+
+```bash
 cp .env.example .env.local
+```
 
-# Fill in .env.local:
-#   - ANTHROPIC_API_KEY (from console.anthropic.com)
-#   - AUTH_SECRET (any long random string for dev)
-#   - KV_* vars — pull from Vercel after linking:
-vercel link
-vercel env pull .env.local
+Open `.env.local` and fill in **at minimum**:
 
-# Run dev server
+| Variable | Required for | Example |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Pup chatbot | `sk-ant-...` |
+| `ANTHROPIC_MODEL` | Optional override | `claude-haiku-4-5` |
+| `AUTH_SECRET` | Login / signup | output of `openssl rand -base64 32` |
+| `KV_*` (4 vars) | Login / signup / notes | see step 5 |
+
+If you only want to browse flashcards + chat with Pup, **only
+`ANTHROPIC_API_KEY` is required**. Login & notes will just be disabled.
+
+### 4. Run the dev server
+
+```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### 5. (Optional) Enable login & notes
+
+Login / signup / notes use Vercel KV (Redis). To get the keys locally:
+
+```bash
+npm i -g vercel
+vercel link            # link this folder to a Vercel project
+vercel env pull .env.local   # pulls KV_* vars into .env.local
+```
+
+### 6. Verifying it all works locally
+
+| What | How to test |
+|---|---|
+| Flashcards | Visit `/`, click any module, flip a card |
+| Severity/Priority columns | Open the **Manual Testing → "How do I write a test case"** card |
+| IntelliJ zip download | Open any **Automation** card with a code block, click the "Download IntelliJ project (.zip)" button under the code, unzip, and `File → Open` it in IntelliJ |
+| Pup chatbot | Click the 🐕 bubble (bottom-right), say "hi" — you should see a streaming reply. If you see `[error: …]`, the message now tells you exactly what's wrong (bad key, wrong model, network) |
+| Login / notes | Sign up with any email/password — requires Vercel KV to be configured |
+
+### 7. Only then, deploy to Vercel
+
+Once everything works locally, follow the **Deploying to Vercel** section
+below.
+
+---
 
 ## 📁 Project structure
 

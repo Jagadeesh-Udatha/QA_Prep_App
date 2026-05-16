@@ -625,5 +625,288 @@ POST   /reviews                           // body: { rating: 5, text: "..." }`,
     },
     realworld: "Frontend at app.swiggy.com calls api.swiggy.com — CORS must allow this origin. Test the OPTIONS preflight returns the right headers; otherwise users see network errors but the API itself works fine.",
     followups: ["What is a preflight request?", "How do you test CORS in Postman?", "Difference between CORS and CSRF?"]
+  },
+
+  // ===================== NEWLY ADDED — high-frequency interview gaps =====================
+  {
+    id: "api_soap_vs_rest",
+    freq: "hot",
+    q: "SOAP vs REST — full comparison (very commonly asked)",
+    analogy: "SOAP = a formal Indian wedding invitation card — strict format, envelope, RSVP rules. REST = a WhatsApp message — lightweight, flexible, any format.",
+    plain: "Two API architecture styles. SOAP is older, strict, XML-only. REST is modern, flexible, mostly JSON.",
+    technicalStructured: {
+      heading: "Side-by-side:",
+      blocks: [
+        { h: "Protocol", b: "SOAP = strict protocol. REST = architectural style (uses HTTP)." },
+        { h: "Data format", b: "SOAP = XML ONLY. REST = JSON, XML, plain text, even binary." },
+        { h: "Standards", b: "SOAP has WS-Security, WS-AtomicTransaction. REST relies on HTTPS + tokens." },
+        { h: "Performance", b: "SOAP is heavier (XML parsing + envelope). REST is lighter and faster." },
+        { h: "Use cases", b: "SOAP — banking, payments, telecom (transactional integrity). REST — web, mobile, public APIs." }
+      ]
+    },
+    realworld: "An Indian bank's core banking ⇄ payment gateway integration uses SOAP (atomic transactions, WS-Security). The same bank's mobile app ⇄ backend uses REST (faster, mobile-friendly).",
+    table: {
+      headers: ["Aspect", "SOAP", "REST"],
+      rows: [
+        ["Format", "XML only", "JSON / XML / others"],
+        ["Bandwidth", "Heavy", "Light"],
+        ["Caching", "No", "Yes (via HTTP)"],
+        ["Stateful", "Can be", "Stateless"]
+      ]
+    },
+    followups: ["What is a WSDL?", "What is WS-Security?", "Why is REST more popular today?"]
+  },
+  {
+    id: "api_graphql",
+    freq: "star",
+    q: "What is GraphQL? How is it different from REST?",
+    analogy: "REST = an Indian thali — fixed compartments, you eat whatever the restaurant decided. GraphQL = à la carte — you tell the kitchen exactly what dishes (fields) you want.",
+    plain: "GraphQL is a query language for APIs where the CLIENT specifies exactly what data it wants, in one request, against one endpoint.",
+    technicalStructured: {
+      heading: "Key differences from REST:",
+      blocks: [
+        { h: "Single endpoint", b: "All requests go to /graphql instead of dozens of REST URLs." },
+        { h: "Client decides shape", b: "Client sends a query naming the exact fields it needs — no over-fetching, no under-fetching." },
+        { h: "Strongly typed schema", b: "Schema (SDL) defines all types, queries, mutations. Tools auto-complete and validate." },
+        { h: "Three operations", b: "Query (read), Mutation (write), Subscription (realtime via websockets)." }
+      ]
+    },
+    realworld: "Swiggy mobile app needs ONLY restaurant name + rating + delivery time. REST endpoint returns 50 fields = waste. GraphQL query asks for those 3 fields → response is 1/10th the size, mobile renders faster.",
+    code: "# GraphQL query\nquery {\n  restaurant(id: \"123\") {\n    name\n    rating\n    deliveryTime\n  }\n}\n\n# Response (only what was asked)\n{\n  \"data\": {\n    \"restaurant\": {\n      \"name\": \"Truffles\",\n      \"rating\": 4.6,\n      \"deliveryTime\": 28\n    }\n  }\n}",
+    followups: ["How do you test GraphQL APIs in Postman?", "What is a resolver?", "What is N+1 problem in GraphQL?"]
+  },
+  {
+    id: "api_testing_types",
+    freq: "hot",
+    q: "What types of API testing exist? (functional, contract, load, security…)",
+    analogy: "Like a full medical check-up — BP test, blood test, X-ray, allergy test. Each type covers a different angle of API health.",
+    plain: "API testing has multiple flavours, each catching a different class of bug.",
+    technicalStructured: {
+      heading: "The 7 main types:",
+      blocks: [
+        { h: "1. Functional", b: "Does the API return the right response for the right input? (90% of QA work.)" },
+        { h: "2. Validation", b: "Are status codes, schema, content-type, response size correct?" },
+        { h: "3. Contract / Schema", b: "Does the response match the agreed schema (Pact, OpenAPI)?" },
+        { h: "4. Load / Performance", b: "How does the API perform under 1000+ concurrent users? (JMeter, k6.)" },
+        { h: "5. Security", b: "SQL injection, broken auth, sensitive data exposure (OWASP API Top 10)." },
+        { h: "6. End-to-End", b: "Chained API calls reflecting a real user journey." },
+        { h: "7. Reliability / Fuzz", b: "Random/malformed inputs to crash the API." }
+      ]
+    },
+    realworld: "Razorpay payments API gets all 7 in CI: functional + contract in every PR, load nightly on staging, security weekly with OWASP ZAP, fuzz monthly.",
+    followups: ["Which type catches the most production bugs?", "Tools for API load testing?", "What is OWASP API Top 10?"]
+  },
+  {
+    id: "api_webhooks",
+    freq: "star",
+    q: "What are Webhooks? How are they different from polling APIs?",
+    analogy: "Polling = calling your delivery agent every 5 minutes asking 'reached?'. Webhook = the agent rings YOUR doorbell when they arrive.",
+    plain: "A webhook is a 'reverse API' — instead of you calling the server repeatedly, the SERVER calls YOUR URL when an event happens.",
+    technicalStructured: {
+      heading: "Polling vs Webhook:",
+      blocks: [
+        { h: "Polling", b: "Client repeatedly calls API every N seconds asking 'any updates?'. Wasteful." },
+        { h: "Webhook", b: "Server makes an HTTP POST to a client-registered URL the moment an event occurs. Efficient." },
+        { h: "Setup", b: "Client exposes a public URL + registers it with the provider. Provider POSTs JSON on event." },
+        { h: "Security", b: "Use HMAC signatures or shared secrets to verify the call really came from the provider." }
+      ]
+    },
+    realworld: "Razorpay webhook: when a payment succeeds, Razorpay POSTs JSON to merchant's /webhook/payment-success URL. Merchant verifies the HMAC signature, then updates order status to 'Paid'. No polling needed.",
+    code: "# Sample webhook payload\nPOST https://shop.example.com/webhook/payment-success\nHeaders: X-Razorpay-Signature: 8b2c...\nBody:\n{\n  \"event\": \"payment.captured\",\n  \"payload\": {\n    \"payment\": {\n      \"id\": \"pay_29QQoUBi66xm2f\",\n      \"amount\": 50000,\n      \"status\": \"captured\"\n    }\n  }\n}",
+    followups: ["How do you test webhooks locally?", "What is ngrok used for?", "How do you secure a webhook endpoint?"]
+  },
+  {
+    id: "api_gateway",
+    freq: "star",
+    q: "What is an API Gateway? Why do microservices need one?",
+    analogy: "API gateway = the receptionist at a big corporate office — every visitor enters through them, gets directed to the right department, ID-checked, logged.",
+    plain: "A single entry point that sits in front of many microservices and handles cross-cutting concerns (auth, rate-limit, routing, logging).",
+    technicalStructured: {
+      heading: "What an API Gateway typically does:",
+      blocks: [
+        { h: "Routing", b: "Forwards /users/* to user-service, /orders/* to order-service." },
+        { h: "Authentication", b: "Validates JWT/API key once, then passes user info downstream." },
+        { h: "Rate limiting", b: "Caps requests per IP/key to protect backend." },
+        { h: "Logging & metrics", b: "Centralized request logs, latency tracking." },
+        { h: "Caching", b: "Cache common responses to reduce backend load." },
+        { h: "Aggregation", b: "Combine responses from multiple services into one response." }
+      ]
+    },
+    realworld: "Swiggy uses an API gateway (Kong/Apigee) — mobile app hits api.swiggy.com/* → gateway authenticates JWT → routes /restaurants → restaurant-service, /cart → cart-service, /payments → payment-service. Each microservice doesn't reimplement auth.",
+    followups: ["Popular API gateway tools?", "What is BFF (Backend for Frontend)?", "Gateway vs Load Balancer?"]
+  },
+  {
+    id: "api_rate_limiting",
+    freq: "hot",
+    q: "How does API Rate Limiting work? What is 429 Too Many Requests?",
+    analogy: "Rate limit = a temple's queue ticket system — only 100 darshans per hour. After your quota, you wait or come tomorrow.",
+    plain: "A mechanism to cap how many requests a client (IP / API key / user) can make in a time window, protecting the server from abuse.",
+    technicalStructured: {
+      heading: "Common strategies and what testers verify:",
+      blocks: [
+        { h: "Fixed window", b: "100 req per minute, reset on the minute boundary." },
+        { h: "Sliding window", b: "Rolling last-60-second count. Smoother." },
+        { h: "Token bucket", b: "Refills at a steady rate; bursts allowed up to bucket size." },
+        { h: "Leaky bucket", b: "Constant outflow; excess incoming is dropped." }
+      ],
+      rules: [
+        "Server returns HTTP 429 Too Many Requests when limit hit.",
+        "Look for response headers: X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After.",
+        "Test = fire >limit requests in a loop and assert 429 + Retry-After."
+      ]
+    },
+    realworld: "Razorpay API: 100 req/sec per merchant. A test sends 200 quick requests via JMeter — 100 return 200 OK, next 100 return 429 with `Retry-After: 1`. Test asserts both numbers exactly.",
+    followups: ["What is the difference between rate-limit and throttling?", "Where do you store the counter for rate-limit?", "How would you handle 429 in client code?"]
+  },
+  {
+    id: "api_pagination",
+    freq: "star",
+    q: "What pagination strategies exist for APIs? (offset, cursor, page)",
+    analogy: "Browsing Goodreads: 'Page 5 of 200' (page-based), 'show next 20 from book #480' (offset), 'show 20 books after this bookmark' (cursor).",
+    plain: "Pagination breaks a large list into smaller pages. There are three common strategies — each with trade-offs.",
+    technicalStructured: {
+      heading: "Three strategies:",
+      blocks: [
+        { h: "Offset / Limit", b: "GET /items?offset=40&limit=20. Simple. Slow on big tables. Bad if items are inserted/deleted (skip or duplicate)." },
+        { h: "Page / Size", b: "GET /items?page=3&size=20. Sugar over offset. Same problems." },
+        { h: "Cursor / Keyset", b: "GET /items?cursor=eyJpZCI6NDgwfQ. Use the last item's ID as the bookmark. Stable, fast, supports realtime feeds." }
+      ],
+      rules: [
+        "Cursor is required for infinite-scroll feeds (Instagram, Twitter).",
+        "Always include total count or `hasMore` flag in response."
+      ]
+    },
+    realworld: "Twitter/X feed uses cursor pagination — when you scroll, the app sends the last tweet's cursor; backend returns 20 newer tweets. Offset would skip tweets posted in between scrolls.",
+    code: "# Cursor pagination request/response\nGET /api/feed?cursor=tw_881265&limit=20\n\n{\n  \"items\": [ ... 20 tweets ... ],\n  \"nextCursor\": \"tw_881285\",\n  \"hasMore\": true\n}",
+    followups: ["Why is offset bad on huge tables?", "How do you test pagination edge cases?", "What is cursor in DB terms?"]
+  },
+  {
+    id: "api_swagger_openapi",
+    freq: "star",
+    q: "What is Swagger / OpenAPI? How do testers use it?",
+    analogy: "Swagger = the legend on a Google Map — it tells you what every road, symbol, and route does. Without it, you're driving blind.",
+    plain: "OpenAPI (formerly Swagger) is the industry-standard SPECIFICATION for describing REST APIs. Swagger UI is the interactive doc that renders the spec.",
+    technicalStructured: {
+      heading: "What it contains and how QA uses it:",
+      blocks: [
+        { h: "Spec file (YAML/JSON)", b: "Lists every endpoint, method, request body, response schema, status codes, examples." },
+        { h: "Swagger UI", b: "Renders the spec as interactive docs — you can hit 'Try it out' and call the API from the browser." },
+        { h: "Contract testing", b: "Validate actual API responses against the spec — catches drift early." },
+        { h: "Test generation", b: "Tools like Postman/Karate can import OpenAPI and auto-generate tests." }
+      ],
+      rules: [
+        "Always import OpenAPI into Postman → instant collection of every endpoint.",
+        "If response schema differs from spec, that IS a bug — even if API 'works'."
+      ]
+    },
+    realworld: "Razorpay publishes OpenAPI at api.razorpay.com/openapi.json. QA imports it into Postman → 200 endpoints auto-created with example bodies. Time saved = ~3 days per project.",
+    followups: ["Difference between Swagger and OpenAPI?", "What is contract drift?", "Tools that consume OpenAPI?"]
+  },
+  {
+    id: "api_postman_body_types",
+    freq: "hot",
+    q: "Postman body types: form-data vs x-www-form-urlencoded vs raw vs binary",
+    analogy: "Form-data = posting a parcel with multiple boxes (text + files). x-www-form-urlencoded = a single letter with key-value pairs. raw = handing over a JSON document. binary = handing over an image with no wrapper.",
+    plain: "Postman supports 4+ ways to send a request body. Picking the wrong one is the #1 cause of '415 Unsupported Media Type' bugs.",
+    technicalStructured: {
+      heading: "When to use each:",
+      blocks: [
+        { h: "form-data", b: "Content-Type: multipart/form-data. Use for FILE uploads + form fields together. (Profile picture + name.)" },
+        { h: "x-www-form-urlencoded", b: "Content-Type: application/x-www-form-urlencoded. Use for HTML form submissions — text only, key=value&key=value." },
+        { h: "raw (JSON / XML / text)", b: "Most common for REST APIs. Set Content-Type: application/json and paste JSON in body." },
+        { h: "binary", b: "Single binary file as the entire body. Used for upload-by-stream endpoints (S3 PUT, image)." }
+      ],
+      rules: ["Mismatched body type + Content-Type header → 400 or 415. Always pair them correctly."]
+    },
+    realworld: "Common bug — QA sends `{name:'amit'}` as raw JSON to a /signup endpoint expecting x-www-form-urlencoded → API returns 400. Switch to x-www-form-urlencoded, send `name=amit` → works.",
+    followups: ["What is multipart boundary?", "When does an API return 415?", "How to send file + JSON in same request?"]
+  },
+  {
+    id: "api_cookies_session_token",
+    freq: "star",
+    q: "Cookies vs Sessions vs Tokens — how does API auth state work?",
+    analogy: "Cookie = a coat-check tag (browser keeps it, shows on every visit). Session = the coat-room registry on the SERVER side. Token = a self-signed VIP pass — the bouncer needs no registry to verify it.",
+    plain: "Three ways APIs remember 'this request is from a logged-in user'.",
+    technicalStructured: {
+      heading: "How each works:",
+      blocks: [
+        { h: "Cookies", b: "Server sends Set-Cookie header → browser stores → browser auto-sends Cookie header on every request to that domain." },
+        { h: "Sessions", b: "Server stores user state (cart, login) keyed by a session ID. Cookie carries the session ID. Stateful." },
+        { h: "Tokens (JWT)", b: "Server signs a token containing user info. Client stores it (header/storage). Stateless — server doesn't remember anything." }
+      ],
+      rules: [
+        "Cookies are sent ONLY by browsers automatically. Postman/REST Assured need explicit cookie handling.",
+        "JWT = no server-side session storage = great for microservices."
+      ]
+    },
+    realworld: "Old Yatra.com used PHPSESSID cookies (session). Modern Razorpay uses JWT tokens (stateless). For testing: cookie-based APIs need cookie jar in REST Assured; JWT APIs just need an Authorization header.",
+    code: "// REST Assured — cookie auth\nString sessionId = given()\n    .formParam(\"email\", \"a@b.com\")\n    .formParam(\"pwd\", \"123\")\n    .post(\"/login\")\n    .getCookie(\"JSESSIONID\");\n\ngiven().cookie(\"JSESSIONID\", sessionId)\n    .get(\"/profile\")\n    .then().statusCode(200);",
+    followups: ["What is httpOnly cookie?", "What is SameSite attribute?", "Why is JWT preferred for microservices?"]
+  },
+  {
+    id: "api_5xx_difference",
+    freq: "star",
+    q: "Difference between 500, 502, 503, 504 — explain each",
+    analogy: "500 = the chef burnt your dish. 502 = the waiter went to a wrong restaurant. 503 = the restaurant is closed for the day. 504 = the chef started cooking but never finished.",
+    plain: "All four are 5xx (server errors), but each points to a DIFFERENT root cause. Knowing them helps you raise the right bug to the right team.",
+    technicalStructured: {
+      heading: "What each means:",
+      blocks: [
+        { h: "500 Internal Server Error", b: "Generic server crash. Unhandled exception in app code. Bug for backend team." },
+        { h: "502 Bad Gateway", b: "Reverse proxy/gateway got an INVALID response from the upstream service. Often misconfigured proxy or upstream crash." },
+        { h: "503 Service Unavailable", b: "Server is up but TEMPORARILY refusing requests (maintenance, overloaded). Often comes with Retry-After header." },
+        { h: "504 Gateway Timeout", b: "Gateway waited for upstream and TIMED OUT. Upstream is slow or unreachable." }
+      ],
+      rules: [
+        "500 → check application logs.",
+        "502 → check load balancer + upstream health.",
+        "503 → check capacity / maintenance window.",
+        "504 → check upstream latency, raise timeout, or fix slow query."
+      ]
+    },
+    realworld: "Swiggy outage post-mortem: 504s spiked because the restaurant-service DB query took >30s. Fix: index on restaurant_id. The gateway (NGINX) was wrongly blamed for 502 — actual cause was DB. Knowing the codes prevented a 2-hour wild-goose chase.",
+    followups: ["Are 5xx retried automatically?", "What is the difference between 502 and 504?", "Should clients retry on 503?"]
+  },
+  {
+    id: "api_microservices_monolith",
+    freq: "star",
+    q: "Monolith vs Microservices — how does it change API testing?",
+    analogy: "Monolith = one giant biryani pot — easy to cook, hard to share. Microservices = mini-tiffin boxes — independent, but coordinating 30 boxes for one meal is harder.",
+    plain: "Monolith = one big deployable app. Microservices = many small services that talk over APIs. Testing strategy is very different.",
+    technicalStructured: {
+      heading: "Testing impact:",
+      blocks: [
+        { h: "Monolith testing", b: "Mostly UI + DB testing. One deploy, one test environment. Easy E2E." },
+        { h: "Microservices testing", b: "Need API tests at each service boundary + contract tests + service-virtualization + complex E2E across many services." },
+        { h: "New test types unlocked", b: "Contract testing (Pact), chaos testing, service mesh observability tests." }
+      ],
+      rules: [
+        "Microservices: 70% of bugs are at integration boundaries. Invest heavily in contract tests.",
+        "Always have a service dependency map — knowing what depends on what is half the battle."
+      ]
+    },
+    realworld: "Swiggy split a monolithic order service into 6 microservices (cart, pricing, coupons, payment, notification, ledger). Bug count went UP for 2 sprints (integration issues), then DOWN after they introduced contract tests with Pact.",
+    followups: ["What is contract testing?", "What is service virtualization?", "Why is E2E harder in microservices?"]
+  },
+  {
+    id: "api_contract_testing_pact",
+    freq: "pin",
+    q: "What is Contract Testing? What is Pact?",
+    analogy: "Contract testing = the prenup agreement between two services — 'I promise I'll send you these fields; you promise you'll handle these inputs'. Pact is the lawyer who enforces it.",
+    plain: "A way to verify that two services (a CONSUMER and a PROVIDER) AGREE on the request/response format — without running them together end-to-end.",
+    technicalStructured: {
+      heading: "How Pact works:",
+      blocks: [
+        { h: "Consumer-driven", b: "Consumer writes a test describing what it expects. Output = a 'pact' file (JSON)." },
+        { h: "Pact broker", b: "A central server stores all pact files." },
+        { h: "Provider verification", b: "Provider runs its own tests against each pact file to ensure it satisfies all consumers." }
+      ],
+      rules: [
+        "Contract tests run in CI of BOTH consumer and provider.",
+        "Breaking change in provider → provider's CI fails → caught before deploy."
+      ]
+    },
+    realworld: "Swiggy's mobile-app (consumer) generates pacts describing 'GET /restaurants returns id, name, rating fields'. Restaurant-service (provider) verifies each pact in its CI. When a backend dev tried to rename 'rating' to 'score', provider CI failed before the change shipped.",
+    followups: ["Pact vs OpenAPI contract testing?", "What is the Pact Broker?", "Is contract testing a replacement for E2E?"]
   }
 ];

@@ -40,12 +40,16 @@ export async function POST(req: NextRequest) {
 
   const client = new Anthropic({ apiKey });
 
+  // Model is env-configurable so you can swap models without redeploying code.
+  // Defaults to a current Claude Haiku snapshot. Override via ANTHROPIC_MODEL.
+  const model = process.env.ANTHROPIC_MODEL || "claude-haiku-4-5";
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       try {
         const response = await client.messages.stream({
-          model: "claude-haiku-4-5-20251001",
+          model,
           max_tokens: 1024,
           system: SYSTEM_PROMPT,
           messages: messages.map((m: any) => ({
@@ -64,10 +68,34 @@ export async function POST(req: NextRequest) {
         }
         controller.close();
       } catch (err: any) {
+        // Surface the real cause to both the server log and the chat panel
+        // so setup issues (bad key, wrong model, network) are diagnosable.
+        // eslint-disable-next-line no-console
+        console.error("[chat] Anthropic call failed:", {
+          model,
+          status: err?.status,
+          name: err?.name,
+          message: err?.message,
+          type: err?.error?.type,
+          detail: err?.error?.error?.message
+        });
+
+        const status = err?.status ? ` (HTTP ${err.status})` : "";
+        const detail =
+          err?.error?.error?.message ||
+          err?.message ||
+          "chat failed";
+        const hint =
+          err?.status === 401
+            ? " — check ANTHROPIC_API_KEY"
+            : err?.status === 404 || /model/i.test(detail)
+            ? ` — model "${model}" may be invalid; set ANTHROPIC_MODEL env var`
+            : /Connection error/i.test(detail)
+            ? " — network/DNS issue reaching api.anthropic.com"
+            : "";
+
         controller.enqueue(
-          encoder.encode(
-            `\n\n[error: ${err?.message ?? "chat failed"}]`
-          )
+          encoder.encode(`\n\n[error${status}: ${detail}${hint}]`)
         );
         controller.close();
       }
